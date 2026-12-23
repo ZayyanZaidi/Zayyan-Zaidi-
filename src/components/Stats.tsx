@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { GitHubUser, GitHubRepo } from '../types';
 import { PROFILE } from '../data/portfolioData';
+import AnimatedCounter from './AnimatedCounter';
+import InteractiveCard from './InteractiveCard';
 
 interface StatsProps {
   githubUser: GitHubUser | null;
@@ -13,12 +15,12 @@ interface StatsProps {
 function getLangColor(lang: string): string {
   const map: Record<string, string> = {
     TypeScript: '#2563EB',
-    JavaScript: '#D97706',
-    Python: '#0F766E',
-    HTML: '#EA580C',
-    CSS: '#6366F1',
+    JavaScript: '#EA580C',
+    Python: '#0D9488',
+    HTML: '#DC2626',
+    CSS: '#0284C7',
     'C++': '#DB2777',
-    Java: '#9A3412',
+    Java: '#D97706',
     Dart: '#0891B2',
     MATLAB: '#B45309',
   };
@@ -55,18 +57,22 @@ export default function Stats({ githubUser, repos, loading, onSelectLanguage }: 
   return (
     <section
       id="github-stats"
-      className="py-12 sm:py-16 border-t border-black/[0.06] dark:border-white/[0.07]"
+      className="py-12 sm:py-16 border-t border-black/[0.06] dark:border-white/[0.07] relative z-10"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="studio-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <InteractiveCard
+          tilt={false}
+          spotlightColor="rgba(13, 148, 136, 0.12)"
+          className="rounded-3xl p-6 sm:p-8 space-y-6"
+        >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#2563EB] dark:text-[#60A5FA]">
+              <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#0D9488] dark:text-[#2DD4BF]">
                 Open Source
               </p>
-              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#141413] dark:text-white mt-1">
+              <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#141413] dark:text-white mt-1">
                 GitHub Activity{' '}
-                <span className="font-serif italic font-normal text-[#5C5C57] dark:text-[#9CA3AF]">
+                <span className="font-serif italic font-normal text-[#52524E] dark:text-[#9CA3AF]">
                   @{PROFILE.githubUsername}
                 </span>
               </h3>
@@ -82,36 +88,36 @@ export default function Stats({ githubUser, repos, loading, onSelectLanguage }: 
             </a>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 py-4 border-y border-black/[0.06] dark:border-white/[0.07]">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 py-5 border-y border-black/[0.06] dark:border-white/[0.07]">
             <div>
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[#141413] dark:text-white">
-                {loading ? '—' : githubUser?.public_repos ?? repos.length}
+              <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#2563EB] dark:text-[#60A5FA]">
+                {loading ? '—' : <AnimatedCounter value={githubUser?.public_repos ?? repos.length} />}
               </p>
-              <p className="text-xs font-mono text-[#5C5C57] dark:text-[#9CA3AF] mt-0.5">Public Repos</p>
+              <p className="text-xs font-mono text-[#52524E] dark:text-[#9CA3AF] mt-1">Public Repos</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[#141413] dark:text-white">
-                {loading ? '—' : githubUser?.followers ?? 0}
+              <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0D9488] dark:text-[#2DD4BF]">
+                {loading ? '—' : <AnimatedCounter value={githubUser?.followers ?? 0} />}
               </p>
-              <p className="text-xs font-mono text-[#5C5C57] dark:text-[#9CA3AF] mt-0.5">Followers</p>
+              <p className="text-xs font-mono text-[#52524E] dark:text-[#9CA3AF] mt-1">Followers</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[#141413] dark:text-white">
-                {loading ? '—' : githubUser?.following ?? 0}
+              <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#EA580C] dark:text-[#FB923C]">
+                {loading ? '—' : <AnimatedCounter value={githubUser?.following ?? 0} />}
               </p>
-              <p className="text-xs font-mono text-[#5C5C57] dark:text-[#9CA3AF] mt-0.5">Following</p>
+              <p className="text-xs font-mono text-[#52524E] dark:text-[#9CA3AF] mt-1">Following</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold tracking-tight text-[#141413] dark:text-white">
+              <p className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141413] dark:text-white pt-1">
                 {loading ? '—' : memberSince}
               </p>
-              <p className="text-xs font-mono text-[#5C5C57] dark:text-[#9CA3AF] mt-0.5">Member Since</p>
+              <p className="text-xs font-mono text-[#52524E] dark:text-[#9CA3AF] mt-1">Member Since</p>
             </div>
           </div>
 
           {languages.length > 0 && (
             <div className="space-y-3">
-              <div className="flex h-2.5 w-full rounded-full overflow-hidden gap-0.5 bg-[#F2F1EC] dark:bg-black/40">
+              <div className="flex h-3 w-full rounded-full overflow-hidden gap-0.5 bg-black/[0.05] dark:bg-black/40">
                 {languages.map((lang) => (
                   <button
                     key={lang.name}
@@ -130,17 +136,17 @@ export default function Stats({ githubUser, repos, loading, onSelectLanguage }: 
                     key={lang.name}
                     type="button"
                     onClick={() => onSelectLanguage(lang.name)}
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs bg-[#FAF9F6] dark:bg-white/[0.04] border border-black/[0.07] dark:border-white/[0.08] hover:border-[#2563EB]/45 text-[#141413] dark:text-[#E5E7EB] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs bg-white/80 dark:bg-white/[0.04] border border-black/[0.07] dark:border-white/[0.08] hover:border-[#2563EB]/45 text-[#141413] dark:text-[#E5E7EB] transition-colors cursor-pointer"
                   >
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: lang.color }} />
-                    <span className="font-medium">{lang.name}</span>
-                    <span className="font-mono text-[#5C5C57] dark:text-[#9CA3AF]">{lang.pct}%</span>
+                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: lang.color }} />
+                    <span className="font-semibold">{lang.name}</span>
+                    <span className="font-mono text-[#52524E] dark:text-[#9CA3AF]">{lang.pct}%</span>
                   </button>
                 ))}
               </div>
             </div>
           )}
-        </div>
+        </InteractiveCard>
       </div>
     </section>
   );

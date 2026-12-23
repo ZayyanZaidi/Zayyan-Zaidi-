@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import StackMarquee from './components/StackMarquee';
 import Projects from './components/Projects';
 import Journey from './components/Journey';
 import Credentials from './components/Credentials';
@@ -9,11 +10,11 @@ import Stats from './components/Stats';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import CommandPalette from './components/CommandPalette';
+import MotionBackground from './components/MotionBackground';
 import { GitHubUser, GitHubRepo } from './types';
 import { PROFILE, FEATURED_PROJECTS, ProjectItem } from './data/portfolioData';
 
 export default function App() {
-  // Default to clean warm editorial light mode (respects saved preference)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     const saved = localStorage.getItem('studio-theme');
     if (saved) return saved === 'dark';
@@ -94,8 +95,10 @@ export default function App() {
   return (
     <div
       id="app-container"
-      className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1012] editorial-bg text-[#141413] dark:text-[#F3F4F6] transition-colors duration-300 overflow-x-clip"
+      className="min-h-screen bg-[#F8F6F1] dark:bg-[#0B0E14] text-[#141413] dark:text-[#F3F4F6] transition-colors duration-300 overflow-x-clip relative"
     >
+      <MotionBackground />
+
       <header className="sticky top-0 z-40 w-full">
         <Navbar
           darkMode={darkMode}
@@ -104,13 +107,15 @@ export default function App() {
         />
       </header>
 
-      <main>
+      <main className="relative z-10">
         <Hero
           githubUser={githubUser}
           loading={loading}
           onOpenProject={handleOpenProject}
           onJump={handleJump}
         />
+
+        <StackMarquee />
 
         <Projects
           repos={repos}
