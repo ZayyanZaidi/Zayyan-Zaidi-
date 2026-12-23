@@ -1,103 +1,153 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import About from './components/About';
-import Stats from './components/Stats';
 import Projects from './components/Projects';
+import Journey from './components/Journey';
+import Credentials from './components/Credentials';
 import Skills from './components/Skills';
+import Stats from './components/Stats';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import CyberBackground from './components/matrix/CyberBackground';
+import CommandPalette from './components/CommandPalette';
 import { GitHubUser, GitHubRepo } from './types';
+import { PROFILE, FEATURED_PROJECTS, ProjectItem } from './data/portfolioData';
 
 export default function App() {
-  // Theme State (Matrix Phosphor Dark mode by default)
+  // Default to clean warm editorial light mode (respects saved preference)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('theme');
+    const saved = localStorage.getItem('studio-theme');
     if (saved) return saved === 'dark';
-    return true; // default dark
+    return false;
   });
 
-  // GitHub integration state
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [workTab, setWorkTab] = useState<'featured' | 'github'>('featured');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('All');
+  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+
   const [githubUser, setGithubUser] = useState<GitHubUser | null>(null);
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Sync Dark Mode state to root HTML element
   useEffect(() => {
-    const root = window.document.documentElement;
+    const root = document.documentElement;
     if (darkMode) {
       root.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
+      localStorage.setItem('studio-theme', 'dark');
     } else {
       root.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
+      localStorage.setItem('studio-theme', 'light');
     }
   }, [darkMode]);
 
-  // Fetch GitHub profile data dynamically
   useEffect(() => {
-    const fetchGitHubData = async () => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    const fetchGitHub = async () => {
       setLoading(true);
       try {
-        const userRes = await fetch('https://api.github.com/users/ZayyanZaidi');
-        if (userRes.ok) {
-          const userData = await userRes.json();
-          setGithubUser(userData);
-        }
-
-        const reposRes = await fetch('https://api.github.com/users/ZayyanZaidi/repos?sort=updated&per_page=100');
-        if (reposRes.ok) {
-          const reposData = await reposRes.json();
-          const originalRepos = reposData.filter((repo: any) => !repo.fork);
-          setRepos(originalRepos);
+        const [uRes, rRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${PROFILE.githubUsername}`),
+          fetch(`https://api.github.com/users/${PROFILE.githubUsername}/repos?sort=updated&per_page=100`),
+        ]);
+        if (uRes.ok) setGithubUser(await uRes.json());
+        if (rRes.ok) {
+          const data = await rRes.json();
+          setRepos(data.filter((r: { fork: boolean }) => !r.fork));
         }
       } catch (err) {
-        console.error('Error fetching GitHub portfolio data:', err);
+        console.error('GitHub sync error:', err);
       } finally {
         setLoading(false);
       }
     };
+    fetchGitHub();
+  }, []);
 
-    fetchGitHubData();
+  const handleJump = useCallback((id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  const handleOpenProject = useCallback((projectId: string) => {
+    const found = FEATURED_PROJECTS.find((p) => p.id === projectId);
+    if (found) {
+      setWorkTab('featured');
+      setActiveProject(found);
+    }
+  }, []);
+
+  const handleSelectLanguage = useCallback((lang: string) => {
+    setSelectedLanguage(lang);
+    setWorkTab('github');
+    document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
   return (
     <div
       id="app-container"
-      className="min-h-screen bg-[#fafcf9] dark:bg-[#020403] text-zinc-900 dark:text-emerald-100 font-mono transition-colors duration-300 antialiased selection:bg-[#00ff66]/30 selection:text-[#00ff66] relative"
+      className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1012] editorial-bg text-[#141413] dark:text-[#F3F4F6] transition-colors duration-300 overflow-x-clip"
     >
-      {/* Multi-layered Cybernetic Environment: Matrix Digital Stream, Cyber Grid, Aurora Nebula & Cursor Spotlight */}
-      <CyberBackground darkMode={darkMode} />
-
-      {/* Sticky Main Navbar */}
-      <header id="app-header" className="sticky top-0 z-40 w-full">
-        <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
+      <header className="sticky top-0 z-40 w-full">
+        <Navbar
+          darkMode={darkMode}
+          setDarkMode={setDarkMode}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
       </header>
 
-      {/* Structured Sections with Matrix Architecture */}
-      <main className="w-full relative z-10">
-        {/* Hero Section */}
-        <Hero githubUser={githubUser} loading={loading} />
+      <main>
+        <Hero
+          githubUser={githubUser}
+          loading={loading}
+          onOpenProject={handleOpenProject}
+          onJump={handleJump}
+        />
 
-        {/* Story & Background Section */}
-        <About githubUser={githubUser} />
+        <Projects
+          repos={repos}
+          loading={loading}
+          activeTab={workTab}
+          setActiveTab={setWorkTab}
+          selectedLanguage={selectedLanguage}
+          setSelectedLanguage={setSelectedLanguage}
+          activeProject={activeProject}
+          setActiveProject={setActiveProject}
+        />
 
-        {/* GitHub stats and dynamic metrics */}
-        <Stats githubUser={githubUser} repos={repos} loading={loading} />
+        <Journey />
 
-        {/* Tab-driven Curated Featured & Dynamic Repositories */}
-        <Projects repos={repos} loading={loading} />
+        <Credentials />
 
-        {/* Technical proficiency and practical scope */}
         <Skills />
 
-        {/* Direct Contact & Inquiries */}
+        <Stats
+          githubUser={githubUser}
+          repos={repos}
+          loading={loading}
+          onSelectLanguage={handleSelectLanguage}
+        />
+
         <Contact />
       </main>
 
-      {/* Copyright footer */}
       <Footer />
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+        onJump={handleJump}
+      />
     </div>
   );
 }

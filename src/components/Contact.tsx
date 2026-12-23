@@ -1,363 +1,248 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { Mail, MessageSquare, Send, Copy, Check, Linkedin, Terminal, Cpu, CheckCircle2 } from 'lucide-react';
-import PixelGlitchCard from './matrix/PixelGlitchCard';
-import GlitchText from './matrix/GlitchText';
-import GlitchSectionEntry from './matrix/GlitchSectionEntry';
-import { playMatrixKeystroke, playAccessGranted, playDeconstructSfx } from '../utils/matrixAudio';
+import {
+  Mail,
+  MessageSquare,
+  Send,
+  Copy,
+  Check,
+  Linkedin,
+  Github,
+  ArrowUpRight,
+  CheckCircle2,
+} from 'lucide-react';
+import { PROFILE } from '../data/portfolioData';
+import SectionHeading from './SectionHeading';
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [copied, setCopied] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
 
-  const [copiedText, setCopiedText] = useState<string | null>(null);
-  const [isEncrypting, setIsEncrypting] = useState(false);
-  const [packetTransmitted, setPacketTransmitted] = useState(false);
-
-  const linkedinUrl = "https://www.linkedin.com/in/zayyan-zaidi-a73210287?utm_source=share_via&utm_content=profile&utm_medium=member_android";
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    playMatrixKeystroke(1900, 0.02);
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const handleCopy = (val: string, key: string) => {
+    navigator.clipboard?.writeText(val);
+    setCopied(key);
+    setTimeout(() => setCopied(null), 2000);
   };
 
-  const handleCopy = (text: string, label: string) => {
-    playAccessGranted();
-    navigator.clipboard.writeText(text);
-    setCopiedText(label);
-    setTimeout(() => setCopiedText(null), 2500);
-  };
-
-  const handleSendWhatsApp = () => {
-    if (!formData.message) return;
-    setIsEncrypting(true);
-    playDeconstructSfx();
-
-    setTimeout(() => {
-      setIsEncrypting(false);
-      playAccessGranted();
-      const introText = `Hi Zayyan, my name is ${formData.name || 'Visitor'}.${formData.email ? ` (${formData.email})` : ''}\n\n`;
-      const subjectLine = formData.subject ? `Regarding: ${formData.subject}\n` : '';
-      const encodedText = encodeURIComponent(`${introText}${subjectLine}Message: ${formData.message}`);
-      const waUrl = `https://wa.me/923187974475?text=${encodedText}`;
-      window.open(waUrl, '_blank');
-    }, 500);
-  };
-
-  const handleSubmitEmail = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
-
-    setIsEncrypting(true);
-    playDeconstructSfx();
-
+    if (!form.name || !form.email || !form.message) return;
+    const subject = encodeURIComponent(form.subject || `Portfolio Inquiry from ${form.name}`);
+    const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`);
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    setSent(true);
     setTimeout(() => {
-      setIsEncrypting(false);
-      setPacketTransmitted(true);
-      playAccessGranted();
+      setSent(false);
+      setForm({ name: '', email: '', subject: '', message: '' });
+    }, 3500);
+  };
 
-      const subject = encodeURIComponent(formData.subject || `Portfolio Inquiry from ${formData.name}`);
-      const body = encodeURIComponent(
-        `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-      );
-      window.location.href = `mailto:zayyanzaidi57@gmail.com?subject=${subject}&body=${body}`;
-
-      setTimeout(() => {
-        setPacketTransmitted(false);
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      }, 4000);
-    }, 700);
+  const handleWhatsApp = () => {
+    const msg = form.message
+      ? `Hi Zayyan, I'm ${form.name || 'a visitor'}.${form.email ? ` (${form.email})` : ''}\n${
+          form.subject ? `Re: ${form.subject}\n` : ''
+        }\n${form.message}`
+      : 'Hi Zayyan, I saw your portfolio and would love to connect!';
+    window.open(`${PROFILE.whatsappUrl}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
     <section
       id="contact"
-      className="py-20 bg-transparent dark:bg-transparent border-t border-neutral-200 dark:border-emerald-500/20 transition-colors duration-300 relative overflow-hidden font-mono"
+      className="py-16 sm:py-24 border-t border-black/[0.06] dark:border-white/[0.07]"
     >
-      {/* Dark mode atmospheric lighting */}
-      <div className="absolute top-1/3 -left-20 w-96 h-96 bg-cyan-500/10 dark:bg-cyan-500/15 rounded-full blur-[110px] pointer-events-none" />
-      <div className="absolute bottom-10 -right-20 w-96 h-96 bg-emerald-500/10 dark:bg-emerald-500/15 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header with dynamic RGB glitch entry */}
-        <GlitchSectionEntry
-          badge="Direct Transmission"
-          title="Establish Contact"
-          subtitle="Available for Software Project Management, Full-Stack Development roles, and technical collaborations."
-          align="center"
-          className="mb-12"
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="Contact"
+          title="Let’s work"
+          emphasis="together."
+          subtitle="Open to Software Project Management, Full-Stack internships, and meaningful collaborations."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Left: Contact Channels */}
-          <motion.div
-            className="lg:col-span-5 space-y-3.5"
-            initial={{ opacity: 0, x: -15 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-          >
-            <div className="pb-1">
-              <h3 className="text-xs font-bold font-mono text-neutral-900 dark:text-[#00ff66] uppercase tracking-wider">
-                Direct Contact Channels
-              </h3>
-              <p className="text-[11px] text-neutral-500 dark:text-slate-400 font-sans mt-0.5">
-                Fastest response via WhatsApp or verified email inbox.
-              </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-5 space-y-3">
+            <div className="studio-card rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F4F3EE] dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                  <Mail className="w-4 h-4 text-[#141413] dark:text-white" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-[#5C5C57] dark:text-[#9CA3AF]">
+                    Email
+                  </p>
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="text-sm font-semibold text-[#141413] dark:text-white hover:text-[#2563EB] truncate block"
+                  >
+                    {PROFILE.email}
+                  </a>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(PROFILE.email, 'email')}
+                className="p-2 rounded-lg text-[#5C5C57] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer shrink-0"
+                aria-label="Copy email"
+              >
+                {copied === 'email' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+              </button>
             </div>
 
-            {/* WhatsApp Card */}
-            <PixelGlitchCard
-              tag="WhatsApp"
-              title="Fastest Response"
-              className="p-3.5 bg-white/95 dark:bg-[#06140b]/85 dark:backdrop-blur-md border border-neutral-300 dark:border-t-emerald-400/35 dark:border-r-cyan-400/25 dark:border-b-emerald-500/20 dark:border-l-emerald-500/20"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-[#00ff66] flex-shrink-0">
-                    <MessageSquare className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[9px] text-emerald-600 dark:text-emerald-500/60 uppercase font-mono block">
-                      WhatsApp
-                    </span>
-                    <a
-                      id="whatsapp-direct-link"
-                      href="https://wa.me/923187974475"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => playMatrixKeystroke(1500)}
-                      className="block text-xs sm:text-sm font-bold font-mono text-neutral-900 dark:text-white hover:text-emerald-600 dark:hover:text-[#00ff66] transition-colors truncate"
-                    >
-                      +92-318-7974475
-                    </a>
-                  </div>
+            <div className="studio-card rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F4F3EE] dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                  <MessageSquare className="w-4 h-4 text-[#141413] dark:text-white" />
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleCopy('+923187974475', 'whatsapp')}
-                  className="p-1.5 rounded-lg bg-neutral-100 dark:bg-black/60 border border-neutral-300 dark:border-emerald-500/30 text-neutral-700 dark:text-[#00ff66] hover:border-[#00ff66] transition-colors cursor-pointer text-xs flex-shrink-0"
-                  title="Copy Phone Number"
-                >
-                  {copiedText === 'whatsapp' ? <Check className="w-3.5 h-3.5 text-[#00ff66]" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-[#5C5C57] dark:text-[#9CA3AF]">
+                    WhatsApp
+                  </p>
+                  <a
+                    href={PROFILE.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-semibold text-[#141413] dark:text-white hover:text-[#2563EB] truncate block"
+                  >
+                    {PROFILE.phone}
+                  </a>
+                </div>
               </div>
-            </PixelGlitchCard>
+              <button
+                type="button"
+                onClick={() => handleCopy(PROFILE.phone, 'phone')}
+                className="p-2 rounded-lg text-[#5C5C57] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer shrink-0"
+                aria-label="Copy phone number"
+              >
+                {copied === 'phone' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+              </button>
+            </div>
 
-            {/* Email Card with Overflow Protection */}
-            <PixelGlitchCard
-              tag="Email"
-              title="Primary Inbox"
-              className="p-3.5 bg-white/95 dark:bg-[#06140b]/85 dark:backdrop-blur-md border border-neutral-300 dark:border-t-emerald-400/35 dark:border-r-cyan-400/25 dark:border-b-emerald-500/20 dark:border-l-emerald-500/20"
+            <a
+              href={PROFILE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="studio-card studio-card-hover rounded-2xl p-4 flex items-center justify-between gap-3"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-[#00ff66] flex-shrink-0">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[9px] text-emerald-600 dark:text-emerald-500/60 uppercase font-mono block">
-                      Email Address
-                    </span>
-                    <a
-                      id="email-direct-link"
-                      href="mailto:zayyanzaidi57@gmail.com"
-                      onClick={() => playMatrixKeystroke(1500)}
-                      className="block text-xs sm:text-sm font-bold font-mono text-neutral-900 dark:text-white hover:text-emerald-600 dark:hover:text-[#00ff66] transition-colors truncate"
-                    >
-                      zayyanzaidi57@gmail.com
-                    </a>
-                  </div>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F4F3EE] dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                  <Linkedin className="w-4 h-4 text-[#141413] dark:text-white" />
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleCopy('zayyanzaidi57@gmail.com', 'email')}
-                  className="p-1.5 rounded-lg bg-neutral-100 dark:bg-black/60 border border-neutral-300 dark:border-emerald-500/30 text-neutral-700 dark:text-[#00ff66] hover:border-[#00ff66] transition-colors cursor-pointer text-xs flex-shrink-0"
-                  title="Copy Email Address"
-                >
-                  {copiedText === 'email' ? <Check className="w-3.5 h-3.5 text-[#00ff66]" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-[#5C5C57] dark:text-[#9CA3AF]">
+                    LinkedIn
+                  </p>
+                  <p className="text-sm font-semibold text-[#141413] dark:text-white truncate">
+                    {PROFILE.linkedinDisplay}
+                  </p>
+                </div>
               </div>
-            </PixelGlitchCard>
+              <ArrowUpRight className="w-4 h-4 text-[#5C5C57] shrink-0" />
+            </a>
 
-            {/* LinkedIn Card */}
-            <PixelGlitchCard
-              tag="LinkedIn"
-              title="Professional Profile"
-              className="p-3.5 bg-white/95 dark:bg-[#06140b]/85 dark:backdrop-blur-md border border-neutral-300 dark:border-t-emerald-400/35 dark:border-r-cyan-400/25 dark:border-b-emerald-500/20 dark:border-l-emerald-500/20"
+            <a
+              href={PROFILE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="studio-card studio-card-hover rounded-2xl p-4 flex items-center justify-between gap-3"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-[#00ff66] flex-shrink-0">
-                    <Linkedin className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[9px] text-emerald-600 dark:text-emerald-500/60 uppercase font-mono block">
-                      LinkedIn
-                    </span>
-                    <a
-                      id="linkedin-direct-link"
-                      href={linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => playMatrixKeystroke(1500)}
-                      className="block text-xs sm:text-sm font-bold font-mono text-neutral-900 dark:text-white hover:text-emerald-600 dark:hover:text-[#00ff66] transition-colors truncate"
-                    >
-                      /in/zayyan-zaidi-a73210287
-                    </a>
-                  </div>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F4F3EE] dark:bg-white/[0.06] flex items-center justify-center shrink-0">
+                  <Github className="w-4 h-4 text-[#141413] dark:text-white" />
                 </div>
-
-                <a
-                  href={linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-1.5 rounded-lg bg-neutral-100 dark:bg-black/60 border border-neutral-300 dark:border-emerald-500/30 text-neutral-700 dark:text-[#00ff66] hover:border-[#00ff66] transition-colors cursor-pointer text-xs flex-shrink-0"
-                  title="Open LinkedIn Profile"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                </a>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-[#5C5C57] dark:text-[#9CA3AF]">
+                    GitHub
+                  </p>
+                  <p className="text-sm font-semibold text-[#141413] dark:text-white truncate">
+                    github.com/{PROFILE.githubUsername}
+                  </p>
+                </div>
               </div>
-            </PixelGlitchCard>
-          </motion.div>
+              <ArrowUpRight className="w-4 h-4 text-[#5C5C57] shrink-0" />
+            </a>
+          </div>
 
-          {/* Right: Message Form */}
-          <motion.div
-            className="lg:col-span-7"
-            initial={{ opacity: 0, x: 15 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-          >
-            <PixelGlitchCard
-              id="contact-terminal-card"
-              tag="Message"
-              title="Send a Direct Message"
-              className="p-5 sm:p-6 bg-white/95 dark:bg-[#06140b]/85 dark:backdrop-blur-md border border-neutral-300 dark:border-t-emerald-400/35 dark:border-r-cyan-400/25 dark:border-b-emerald-500/20 dark:border-l-emerald-500/20 shadow-md"
-            >
-              <div className="mb-4 pb-2.5 border-b border-neutral-200 dark:border-emerald-500/20 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Terminal className="w-4 h-4 text-emerald-600 dark:text-[#00ff66]" />
-                  <span className="text-xs font-bold text-neutral-900 dark:text-white uppercase">
-                    Compose Message
-                  </span>
-                </div>
-                <span className="text-[10px] text-emerald-500/60 font-semibold">Direct Transmission</span>
-              </div>
-
-              <form onSubmit={handleSubmitEmail} className="space-y-3.5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase font-bold mb-1">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="e.g. Hiring Manager / Recruiter"
-                      className="w-full px-3 py-2 rounded-md bg-neutral-50 dark:bg-[#020503] border border-neutral-300 dark:border-emerald-500/30 text-xs text-neutral-900 dark:text-[#00ff66] placeholder:text-neutral-400 dark:placeholder:text-emerald-800/60 focus:outline-none focus:border-[#00ff66]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase font-bold mb-1">
-                      Your Email
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="name@company.com"
-                      className="w-full px-3 py-2 rounded-md bg-neutral-50 dark:bg-[#020503] border border-neutral-300 dark:border-emerald-500/30 text-xs text-neutral-900 dark:text-[#00ff66] placeholder:text-neutral-400 dark:placeholder:text-emerald-800/60 focus:outline-none focus:border-[#00ff66]"
-                    />
-                  </div>
-                </div>
-
+          <div className="lg:col-span-7 studio-card rounded-3xl p-6 sm:p-8">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase font-bold mb-1">
-                    Subject
+                  <label htmlFor="contact-name" className="block text-[11px] font-mono uppercase tracking-wider text-[#5C5C57] dark:text-[#9CA3AF] mb-1.5">
+                    Name
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleInputChange}
-                    placeholder="Project Inquiry / Job Opportunity"
-                    className="w-full px-3 py-2 rounded-md bg-neutral-50 dark:bg-[#020503] border border-neutral-300 dark:border-emerald-500/30 text-xs text-neutral-900 dark:text-[#00ff66] placeholder:text-neutral-400 dark:placeholder:text-emerald-800/60 focus:outline-none focus:border-[#00ff66]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] text-emerald-700 dark:text-emerald-400 uppercase font-bold mb-1">
-                    Message
-                  </label>
-                  <textarea
-                    name="message"
-                    rows={3}
-                    value={formData.message}
-                    onChange={handleInputChange}
                     required
-                    placeholder="Describe your project, role, or inquiry..."
-                    className="w-full px-3 py-2 rounded-md bg-neutral-50 dark:bg-[#020503] border border-neutral-300 dark:border-emerald-500/30 text-xs text-neutral-900 dark:text-[#00ff66] placeholder:text-neutral-400 dark:placeholder:text-emerald-800/60 focus:outline-none focus:border-[#00ff66]"
+                    value={form.name}
+                    onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                    placeholder="Your name"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-black/30 border border-black/[0.09] dark:border-white/[0.1] text-sm text-[#141413] dark:text-white placeholder:text-[#5C5C57]/60 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
-
-                {/* Submit & Dispatch Action Row */}
-                <div className="pt-1 flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="submit"
-                      disabled={isEncrypting}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-[#00ff66] text-black font-mono font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-xs disabled:opacity-50"
-                    >
-                      {packetTransmitted ? (
-                        <>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-black" />
-                          <span>Message Sent!</span>
-                        </>
-                      ) : isEncrypting ? (
-                        <>
-                          <Cpu className="w-3.5 h-3.5 animate-spin text-black" />
-                          <span>Sending...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-3.5 h-3.5" />
-                          <span>Send Email</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleSendWhatsApp}
-                      disabled={isEncrypting}
-                      className="flex items-center gap-1 px-3.5 py-2 rounded-md bg-neutral-100 hover:bg-neutral-200 dark:bg-black/60 dark:hover:bg-[#00ff66]/15 text-neutral-800 dark:text-[#00ff66] border border-neutral-300 dark:border-emerald-500/40 text-xs font-mono font-bold uppercase transition-all cursor-pointer"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5" />
-                      <span>Open WhatsApp</span>
-                    </button>
-                  </div>
-
-                  <span className="text-[10px] text-emerald-500/60 font-semibold">
-                    Direct Response Guaranteed
-                  </span>
+                <div>
+                  <label htmlFor="contact-email" className="block text-[11px] font-mono uppercase tracking-wider text-[#5C5C57] dark:text-[#9CA3AF] mb-1.5">
+                    Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                    placeholder="you@company.com"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-black/30 border border-black/[0.09] dark:border-white/[0.1] text-sm text-[#141413] dark:text-white placeholder:text-[#5C5C57]/60 focus:outline-none focus:border-[#2563EB]"
+                  />
                 </div>
-              </form>
-            </PixelGlitchCard>
-          </motion.div>
+              </div>
+
+              <div>
+                <label htmlFor="contact-subject" className="block text-[11px] font-mono uppercase tracking-wider text-[#5C5C57] dark:text-[#9CA3AF] mb-1.5">
+                  Subject
+                </label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  value={form.subject}
+                  onChange={(e) => setForm((p) => ({ ...p, subject: e.target.value }))}
+                  placeholder="Role, project, or collaboration"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-black/30 border border-black/[0.09] dark:border-white/[0.1] text-sm text-[#141413] dark:text-white placeholder:text-[#5C5C57]/60 focus:outline-none focus:border-[#2563EB]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contact-message" className="block text-[11px] font-mono uppercase tracking-wider text-[#5C5C57] dark:text-[#9CA3AF] mb-1.5">
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  required
+                  value={form.message}
+                  onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
+                  placeholder="Share a short note about what you're hiring for or building..."
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-black/30 border border-black/[0.09] dark:border-white/[0.1] text-sm text-[#141413] dark:text-white placeholder:text-[#5C5C57]/60 focus:outline-none focus:border-[#2563EB] resize-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#141413] hover:bg-[#2a2a28] dark:bg-white dark:hover:bg-zinc-200 text-[#FAF9F6] dark:text-[#0E1012] text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  {sent ? <CheckCircle2 className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+                  <span>{sent ? 'Opening Mail App' : 'Send Email'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleWhatsApp}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-black/[0.12] dark:border-white/[0.14] text-sm font-medium text-[#141413] dark:text-white hover:border-[#2563EB]/50 transition-colors cursor-pointer"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>WhatsApp</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </section>
